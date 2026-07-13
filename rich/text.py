@@ -1232,7 +1232,21 @@ class Text(JupyterMixin):
                 line.expand_tabs(tab_size)
             if no_wrap:
                 if overflow == "ignore":
-                    lines.append(line)
+                    # Soft-wrap keeps trailing whitespace by skipping the
+                    # truncate/justify path. An explicit justification (e.g.
+                    # a Table title with ``title_justify="center"``) still
+                    # has to be honored, so run justify() in that case.
+                    if wrap_justify and wrap_justify != DEFAULT_JUSTIFY:
+                        new_lines = Lines([line])
+                        new_lines.justify(
+                            console,
+                            width,
+                            justify=wrap_justify,
+                            overflow=wrap_overflow,
+                        )
+                        lines.extend(new_lines)
+                    else:
+                        lines.append(line)
                     continue
                 new_lines = Lines([line])
             else:

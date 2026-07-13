@@ -406,6 +406,30 @@ def test_padding_width():
     assert output == expected
 
 
+def test_title_justify_with_soft_wrap():
+    """Regression test for https://github.com/Textualize/rich/issues/3948
+
+    ``title_justify`` should be honored even when the console prints with
+    ``soft_wrap=True``.
+
+    """
+    table = Table(title="The Title", title_justify="center")
+    table.add_column("Column 1")
+    table.add_column("Column 2")
+    table.add_row("a", "b")
+
+    console = Console(record=True, width=40)
+    console.print(table, soft_wrap=True)
+    output = console.export_text()
+
+    print(repr(output))
+    # First line is the title; it must be centered relative to the table body
+    # rather than left-aligned.
+    title_line = output.splitlines()[0]
+    assert title_line.strip() == "The Title"
+    assert title_line.startswith("       ")
+
+
 if __name__ == "__main__":
     render = render_tables()
     print(render)
